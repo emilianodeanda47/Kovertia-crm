@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kovertia — Portal Comercial CRM</title>
+  <style>
+    /* Tokens corporativos en CSS puro (sin dependencias externas ni emojis) */
+    :root {
+      --bg-canvas: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-muted: #eef2f6;
+      --sidebar-bg: #0f1c2e;
+      --sidebar-hover: #1b2f4a;
+      --sidebar-active: #2563eb;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Barra lateral colapsable */
+    .sidebar {
+      width: 252px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition: width 0.2s ease;
+      z-index: 30;
+    }
+
+    .sidebar.collapsed { width: 76px; }
+
+    .sidebar-top {
+      height: 68px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .brand-caption {
+      color: #94a3b8;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-group-title,
+    .sidebar.collapsed .sidebar-foot-text {
+      display: none;
+    }
+
+    .btn-collapse {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-collapse:hover { background: var(--sidebar-hover); }
+
+    .nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding: 10px 12px 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--sidebar-hover); color: #ffffff; }
+    .nav-btn.active { background: var(--sidebar-active); color: #ffffff; font-weight: 600; }
+
+    .nav-code {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-foot {
+      padding: 16px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Columna principal */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      min-height: 68px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+    }
+
+    .input-control {
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-input { width: 100%; }
+
+    .input-control:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--bg-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .page {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-desc {
+      margin: 4px 0 0;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .head-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg-muted); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger {
+      border-color: #fecaca;
+      background: #fff5f5;
+      color: var(--danger-text);
+    }
+
+    .btn-danger:hover { background: var(--danger-bg); }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* Grids y tarjetas */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-num {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .b-nuevo { background: var(--info-bg); color: var(--info-text); }
+    .b-contacto { background: var(--primary-soft); color: var(--primary); }
+    .b-reunion { background: var(--warn-bg); color: var(--warn-text); }
+    .b-cerrado { background: var(--success-bg); color: var(--success-text); }
+    .b-nc { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Kanban */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(250px, 1fr));
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .col {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 380px;
+    }
+
+    .col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .col-count {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .lead-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .lead-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .lead-name { font-weight: 700; font-size: 14px; }
+    .lead-meta { font-size: 12px; color: var(--text-sub); margin-top: 3px; word-break: break-word; }
+    .lead-val { font-weight: 700; color: var(--primary); font-size: 13px; margin-top: 10px; }
+    .lead-foot { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+
+    .lead-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* Tablas */
+    .table-card { padding: 0; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      background: var(--bg-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    tr.row-click:hover { background: #f8fafc; cursor: pointer; }
+
+    /* Ocultar controles operativos en vista Director */
+    body.mode-director .ventas-only { display: none !important; }
+
+    /* Motivos y actividad */
+    .reason-list { display: flex; flex-direction: column; gap: 12px; }
+    .reason-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .bar-bg { height: 8px; background: var(--bg-muted); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .activity-item {
+      padding: 10px 0 10px 14px;
+      border-left: 2px solid var(--primary);
+      border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-time { font-size: 11px; color: var(--text-muted); }
+    .activity-msg { font-size: 13px; margin-top: 2px; }
+
+    /* Drawer lateral */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+    .drawer-bg.open { display: flex; }
+
+    .drawer {
+      width: min(560px, 100vw);
+      height: 100%;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-head {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .drawer-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+    .field textarea { min-height: 90px; resize: vertical; }
+
+    .info-banner {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .err { color: var(--danger-text); font-size: 12px; font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--sidebar-bg);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-elevated);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="mode-director">
+  <div class="layout">
+    <!-- Barra lateral -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo">KV</div>
+          <div class="brand-text">
+            <div class="brand-title">KOVERTIA</div>
+            <div class="brand-caption">CRM Marca Blanca</div>
+          </div>
+        </div>
+        <button class="btn-collapse" id="collapseBtn" type="button" title="Contraer menú">|||</button>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <div class="nav-group-title">Navegación</div>
+        <button class="nav-btn active" data-page="dashboard" type="button">
+          <span class="nav-code">DB</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-page="pipeline" type="button">
+          <span class="nav-code">PL</span>
+          <span class="nav-label">Pipeline</span>
+        </button>
+        <button class="nav-btn" data-page="meetings" type="button">
+          <span class="nav-code">RN</span>
+          <span class="nav-label">Reuniones</span>
+        </button>
+        <button class="nav-btn" data-page="disqualified" type="button">
+          <span class="nav-code">NC</span>
+          <span class="nav-label">No Calificados</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-text">Operación comercial · MXN</div>
+      </div>
+    </aside>
+
+    <!-- Columna principal -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="searchInput"
+            class="input-control search-input"
+            placeholder="Buscar empresa, contacto, correo, vendedor o estatus..."
+          />
+        </div>
+        <div class="topbar-actions">
+          <!-- Sesión bloqueada del vendedor activo: visible únicamente en Vista Ventas -->
+          <span
+            id="sellerLockBadge"
+            class="role-badge ventas-only"
+            aria-label="Vendedor de sesión activa"
+          ></span>
+          <span class="role-badge" id="modeBadge">Vista Director</span>
+          <div class="seg-control" role="group" aria-label="Selector de rol">
+            <button class="seg-btn active" data-mode="director" type="button">Director</button>
+            <button class="seg-btn" data-mode="ventas" type="button">Ventas</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="page">
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="page-section">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="dashboardTitle">Dashboard Ejecutivo</h1>
+              <p class="page-desc" id="dashboardDesc">Estado general del embudo, reuniones programadas y calidad de prospectos.</p>
+            </div>
+            <div class="head-buttons">
+              <button class="btn" id="csvBtn" type="button">Exportar CSV</button>
+              <button class="btn btn-primary ventas-only" id="addLeadTop" type="button">Nuevo Lead</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid-2" id="directorChartsRow">
+            <div class="card">
+              <h2 class="card-title">Embudo por Etapa (MXN)</h2>
+              <div id="funnelChart"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">Ventas Cerradas por Vendedor</h2>
+              <div id="sellerChart"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" id="dashboardBottomGrid">
+            <div class="card" id="reasonsCard">
+              <h2 class="card-title">Motivos de No Calificado</h2>
+              <div class="reason-list" id="reasonList"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">Actividad Reciente</h2>
+              <div id="activityList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PIPELINE -->
+        <section id="page-pipeline" class="page-section hidden">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="pipelineTitle">Pipeline de Leads</h1>
+              <p class="page-desc" id="pipelineDesc">Selecciona cualquier tarjeta o fila para revisar su expediente.</p>
+            </div>
+            <div class="head-buttons">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sub);">
+                <input type="checkbox" id="toggleNc" />
+                Mostrar no calificados
+              </label>
+              <div class="seg-control">
+                <button class="seg-btn active" id="kanbanTab" type="button">Kanban</button>
+                <button class="seg-btn" id="tableTab" type="button">Tabla</button>
+              </div>
+              <button class="btn btn-primary ventas-only" id="addLeadPipe" type="button">Nuevo Lead</button>
+            </div>
+          </div>
+
+          <div id="kanbanView" class="kanban"></div>
+          <div id="tableView" class="card table-card hidden"></div>
+        </section>
+
+        <!-- REUNIONES -->
+        <section id="page-meetings" class="page-section hidden">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Reuniones</h1>
+              <p class="page-desc">Enlaces editables de reunión y acceso directo por prospecto.</p>
+            </div>
+          </div>
+          <div class="card table-card" id="meetingsView"></div>
+        </section>
+
+        <!-- NO CALIFICADOS -->
+        <section id="page-disqualified" class="page-section hidden">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">No Calificados</h1>
+              <p class="page-desc">Prospectos descartados con motivo obligatorio.</p>
+            </div>
+          </div>
+          <div class="card table-card" id="ncView"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Drawer lateral de expediente -->
+  <div class="drawer-bg" id="drawerBg" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 id="drawerTitle" style="margin:0;font-size:18px;">Expediente</h2>
+          <div id="drawerSub" style="font-size:12px;color:var(--text-sub);margin-top:3px;"></div>
+        </div>
+        <button class="btn btn-sm" id="closeDrawer" type="button">Cerrar</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="tab-btn active" data-tab="summary" type="button">Resumen</button>
+        <button class="tab-btn" data-tab="meeting" type="button">Reunión / Meet</button>
+        <button class="tab-btn" data-tab="ai" type="button">Mensaje IA</button>
+        <button class="tab-btn" data-tab="audit" type="button">Auditoría</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-foot">
+        <button class="btn" id="cancelDrawer" type="button">Cancelar</button>
+        <button class="btn btn-primary ventas-only" id="saveDrawer" type="button">Guardar Cambios</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STAGES = ["Nuevo", "En Contacto", "Reunión Agendada", "Cerrado Ganado", "No Calificado"];
+      const SELLERS = ["Valeria Mendoza", "Carlos Herrera", "Sofía Navarro"];
+      const REASONS = [
+        "Sin presupuesto",
+        "No responde",
+        "Fuera de perfil / PyME",
+        "Momento no oportuno",
+        "Duplicado o dato inválido"
+      ];
+
+      const state = {
+        mode: "director",
+        activeSeller: SELLERS[0],
+        page: "dashboard",
+        pipelineView: "kanban",
+        search: "",
+        showNc: false,
+        activeId: null,
+        activeTab: "summary",
+        isNew: false,
+        draft: null,
+        leads: [
+          {
+            id: "LD-101",
+            owner: "Valeria Mendoza",
+            email: "rmendez@acerosbajio.mx",
+            createdAt: "2026-12-20",
+            company: "Aceros del Bajío",
+            contact: "Ing. Ricardo Méndez",
+            phone: "524771204410",
+            sector: "Manufactura",
+            stage: "Reunión Agendada",
+            amount: 48000,
+            leak: "Demora mayor a 6 horas en responder cotizaciones entrantes.",
+            aiMsg: "Hola Ricardo, preparamos una propuesta para responder cotizaciones en menos de 5 minutos.",
+            meetingDate: "2026-12-30T11:00",
+            meetingChannel: "Google Meet",
+            meetingUrl: "https://meet.google.com/kvt-baj-101",
+            reason: "",
+            reasonNote: "",
+            audit: [
+              { at: "2026-12-20 09:15", text: "Lead calificado por IA." },
+              { at: "2026-12-28 16:40", text: "Reunión agendada con enlace de Google Meet." }
+            ]
+          },
+          {
+            id: "LD-102",
+            owner: "Carlos Herrera",
+            email: "vsoto@dentalnorte.mx",
+            createdAt: "2026-12-22",
+            company: "Clínica Dental Norte",
+            contact: "Dra. Valeria Soto",
+            phone: "523318902211",
+            sector: "Salud",
+            stage: "En Contacto",
+            amount: 24000,
+            leak: "Fuga de valoraciones por seguimiento manual en WhatsApp.",
+            aiMsg: "Hola Valeria, detectamos oportunidades de reactivación para valoraciones pendientes.",
+            meetingDate: "",
+            meetingChannel: "Google Meet",
+            meetingUrl: "",
+            reason: "",
+            reasonNote: "",
+            audit: [{ at: "2026-12-22 12:05", text: "Primer contacto enviado." }]
+          },
+          {
+            id: "LD-103",
+            owner: "Valeria Mendoza",
+            email: "cherrera@logisticapen.mx",
+            createdAt: "2026-12-15",
+            company: "Logística Peninsular",
+            contact: "Carlos Herrera",
+            phone: "529994112233",
+            sector: "Transporte",
+            stage: "Cerrado Ganado",
+            amount: 72000,
+            leak: "Sin calificación previa en solicitudes de flete.",
+            aiMsg: "Gracias Carlos, iniciamos el despliegue del portal comercial.",
+            meetingDate: "2026-12-22T10:00",
+            meetingChannel: "Google Meet",
+            meetingUrl: "https://meet.google.com/kvt-pen-103",
+            reason: "",
+            reasonNote: "",
+            audit: [{ at: "2026-12-22 11:30", text: "Cierre confirmado por $72,000 MXN." }]
+          },
+          {
+            id: "LD-104",
+            owner: "Sofía Navarro",
+            email: "snavarro@elroble.mx",
+            createdAt: "2026-12-28",
+            company: "Distribuidora El Roble",
+            contact: "Sofía Navarro",
+            phone: "525530091122",
+            sector: "Mayoreo",
+            stage: "Nuevo",
+            amount: 0,
+            leak: "Leads sin asignación automática; cotización pendiente.",
+            aiMsg: "Hola Sofía, compartimos el diagnóstico de atención para Distribuidora El Roble.",
+            meetingDate: "",
+            meetingChannel: "Google Meet",
+            meetingUrl: "",
+            reason: "",
+            reasonNote: "",
+            audit: [{ at: "2026-12-28 08:50", text: "Ingreso automático al pipeline con monto inicial $0 MXN." }]
+          },
+          {
+            id: "LD-105",
+            owner: "Carlos Herrera",
+            email: "jestradataller@gmail.com",
+            createdAt: "2026-12-19",
+            company: "Taller Mecánico Unión",
+            contact: "Jorge Estrada",
+            phone: "528122334455",
+            sector: "Servicios",
+            stage: "No Calificado",
+            amount: 0,
+            leak: "Operación local sin capacidad de absorción comercial.",
+            aiMsg: "",
+            meetingDate: "",
+            meetingChannel: "Llamada",
+            meetingUrl: "",
+            reason: "Sin presupuesto",
+            reasonNote: "Posponer hasta el segundo semestre.",
+            audit: [{ at: "2026-12-26 15:10", text: "Descartado: Sin presupuesto." }]
+          }
+        ]
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      const fmtMxn = (n) =>
+        new Intl.NumberFormat("es-MX", {
+          style: "currency",
+          currency: "MXN",
+          maximumFractionDigits: 0
+        }).format(Number(n) || 0);
+
+      const todayIso = () => {
+        const d = new Date();
+        const p = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      };
+
+      const stamp = () => {
+        const d = new Date();
+        const p = (x) => String(x).padStart(2, "0");
+        return `${todayIso()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      };
+
+      function toast(msg) {
+        const el = $("#toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function badgeClass(stage) {
+        if (stage === "Nuevo") return "b-nuevo";
+        if (stage === "En Contacto") return "b-contacto";
+        if (stage === "Reunión Agendada") return "b-reunion";
+        if (stage === "Cerrado Ganado") return "b-cerrado";
+        return "b-nc";
+      }
+
+      /* Alcance estricto por rol: Director ve todo el equipo; Ventas solo su vendedor activo */
+      function getScopedLeads() {
+        const base =
+          state.mode === "ventas"
+            ? state.leads.filter((l) => l.owner === state.activeSeller)
+            : state.leads;
+
+        const q = state.search.trim().toLowerCase();
+        if (!q) return base;
+
+        return base.filter((l) =>
+          [l.company, l.contact, l.email, l.owner, l.sector, l.stage, l.id, l.createdAt]
+            .some((v) => String(v || "").toLowerCase().includes(q))
+        );
+      }
+
+      function applyMode() {
+        const isDirector = state.mode === "director";
+        document.body.classList.toggle("mode-director", isDirector);
+        document.body.classList.toggle("mode-ventas", !isDirector);
+        $$("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+        $("#modeBadge").textContent = isDirector ? "Vista Director" : "Vista Ventas";
+
+        const sellerLockBadge = $("#sellerLockBadge");
+        if (sellerLockBadge) {
+          sellerLockBadge.textContent = `Vendedor: ${state.activeSeller}`;
+          sellerLockBadge.classList.toggle("hidden", isDirector);
+        }
+      }
+
+      function setPage(page) {
+        state.page = page;
+        $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+        $$(".page-section").forEach((s) => s.classList.toggle("hidden", s.id !== `page-${page}`));
+        render();
+      }
+
+      function renderDashboard() {
+        const isDirector = state.mode === "director";
+        const leads = isDirector
+          ? state.leads
+          : state.leads.filter((l) => l.owner === state.activeSeller);
+
+        const qualified = leads.filter((l) => l.stage !== "No Calificado");
+        const closed = leads.filter((l) => l.stage === "Cerrado Ganado");
+        const meetings = leads.filter((l) => l.stage === "Reunión Agendada" || Boolean(l.meetingDate));
+        const nc = leads.filter((l) => l.stage === "No Calificado");
+
+        const pipeVal = qualified
+          .filter((l) => l.stage !== "Cerrado Ganado")
+          .reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const closedVal = closed.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const conv = leads.length ? Math.round((closed.length / leads.length) * 100) : 0;
+
+        if (isDirector) {
+          $("#dashboardTitle").textContent = "Dashboard Ejecutivo";
+          $("#dashboardDesc").textContent = "Panorama consolidado del equipo, embudo por etapa y calidad de prospectos.";
+          $("#kpiGrid").innerHTML = `
+            <div class="card">
+              <div class="kpi-title">Pipeline Activo</div>
+              <div class="kpi-num">${fmtMxn(pipeVal)}</div>
+              <div class="kpi-sub">${qualified.length} prospectos calificados</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Ventas Cerradas (Total)</div>
+              <div class="kpi-num">${fmtMxn(closedVal)}</div>
+              <div class="kpi-sub">${closed.length} cierres confirmados</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Reuniones</div>
+              <div class="kpi-num">${meetings.length}</div>
+              <div class="kpi-sub">Con enlace gestionable</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Conversión Global</div>
+              <div class="kpi-num">${conv}%</div>
+              <div class="kpi-sub">${nc.length} no calificados</div>
+            </div>
+          `;
+          $("#directorChartsRow").classList.remove("hidden");
+          $("#reasonsCard").classList.remove("hidden");
+          $("#dashboardBottomGrid").classList.add("grid-2");
+        } else {
+          $("#dashboardTitle").textContent = `Mi Desempeño · ${state.activeSeller}`;
+          $("#dashboardDesc").textContent = "Resumen personal de cierres, reuniones y leads activos.";
+          $("#kpiGrid").innerHTML = `
+            <div class="card" style="grid-column: span 2;">
+              <div class="kpi-title">Tus Ventas Cerradas · ${state.activeSeller}</div>
+              <div class="kpi-num">${fmtMxn(closedVal)}</div>
+              <div class="kpi-sub">${closed.length} cierres confirmados a tu nombre</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Tus Reuniones</div>
+              <div class="kpi-num">${meetings.length}</div>
+              <div class="kpi-sub">Asignadas a ti</div>
+            </div>
+            <div class="card">
+              <div class="kpi-title">Tus Leads Activos</div>
+              <div class="kpi-num">${qualified.length}</div>
+              <div class="kpi-sub">En seguimiento</div>
+            </div>
+          `;
+          $("#directorChartsRow").classList.add("hidden");
+          $("#reasonsCard").classList.add("hidden");
+          $("#dashboardBottomGrid").classList.remove("grid-2");
+        }
+
+        /* Gráficas SVG ejecutivas (solo Director) */
+        const stageTotals = STAGES.map((st) => ({
+          stage: st,
+          val: state.leads.filter((l) => l.stage === st).reduce((a, b) => a + (Number(b.amount) || 0), 0)
+        }));
+        const maxStage = Math.max(1, ...stageTotals.map((x) => x.val));
+        $("#funnelChart").innerHTML = `
+          <svg viewBox="0 0 520 180" style="width:100%;height:auto;display:block;" role="img" aria-label="Embudo por etapa">
+            ${stageTotals.map((item, i) => {
+              const y = 10 + i * 33;
+              const w = Math.max(18, Math.round((item.val / maxStage) * 240));
+              return `
+                <text x="0" y="${y + 15}" font-size="12" fill="#334155" font-weight="600">${item.stage}</text>
+                <rect x="145" y="${y}" width="${w}" height="20" rx="5" fill="#2563eb" opacity="${0.95 - i * 0.12}" />
+                <text x="${155 + w}" y="${y + 15}" font-size="11" fill="#0f172a" font-weight="700">${fmtMxn(item.val)}</text>
+              `;
+            }).join("")}
+          </svg>
+        `;
+
+        const sellerTotals = SELLERS.map((s) => ({
+          seller: s,
+          val: state.leads
+            .filter((l) => l.owner === s && l.stage === "Cerrado Ganado")
+            .reduce((a, b) => a + (Number(b.amount) || 0), 0)
+        }));
+        const maxSeller = Math.max(1, ...sellerTotals.map((x) => x.val));
+        $("#sellerChart").innerHTML = `
+          <svg viewBox="0 0 440 160" style="width:100%;height:auto;display:block;" role="img" aria-label="Ventas cerradas por vendedor">
+            ${sellerTotals.map((item, i) => {
+              const y = 16 + i * 44;
+              const w = Math.max(14, Math.round((item.val / maxSeller) * 165));
+              return `
+                <text x="0" y="${y + 16}" font-size="12" fill="#334155" font-weight="600">${item.seller}</text>
+                <rect x="145" y="${y}" width="${w}" height="24" rx="6" fill="#0f1c2e" />
+                <text x="${155 + w}" y="${y + 16}" font-size="11" fill="#0f172a" font-weight="700">${fmtMxn(item.val)}</text>
+              `;
+            }).join("")}
+          </svg>
+        `;
+
+        const counts = {};
+        REASONS.forEach((r) => (counts[r] = 0));
+        nc.forEach((l) => {
+          const k = l.reason || "Sin especificar";
+          counts[k] = (counts[k] || 0) + 1;
+        });
+        const denom = Math.max(nc.length, 1);
+
+        $("#reasonList").innerHTML = Object.entries(counts)
+          .map(([r, c]) => {
+            const pct = nc.length ? Math.round((c / denom) * 100) : 0;
+            return `
+              <div>
+                <div class="reason-top"><span>${r}</span><span>${c} (${pct}%)</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const feed = [];
+        leads.forEach((l) =>
+          (l.audit || []).forEach((a) => feed.push({ at: a.at, company: l.company, text: a.text }))
+        );
+        feed.sort((a, b) => (a.at < b.at ? 1 : -1));
+        $("#activityList").innerHTML = feed.length
+          ? feed
+              .slice(0, 6)
+              .map(
+                (f) => `
+                <div class="activity-item">
+                  <div class="activity-time">${f.at} · ${f.company}</div>
+                  <div class="activity-msg">${f.text}</div>
+                </div>
+              `
+              )
+              .join("")
+          : `<div class="info-banner">Sin actividad reciente para este alcance.</div>`;
+      }
+
+      function renderPipeline() {
+        const isDirector = state.mode === "director";
+        $("#pipelineTitle").textContent = isDirector
+          ? "Pipeline de Leads (Equipo Completo)"
+          : `Pipeline de Leads · ${state.activeSeller}`;
+        $("#pipelineDesc").textContent = isDirector
+          ? "Operación consolidada de todo el equipo comercial."
+          : "Cartera asignada al vendedor seleccionado.";
+
+        const list = getScopedLeads().filter((l) => (state.showNc ? true : l.stage !== "No Calificado"));
+        const stages = state.showNc ? STAGES : STAGES.filter((s) => s !== "No Calificado");
+
+        if (state.pipelineView === "kanban") {
+          $("#kanbanView").classList.remove("hidden");
+          $("#tableView").classList.add("hidden");
+          $("#kanbanView").innerHTML = stages
+            .map((stage) => {
+              const items = list.filter((l) => l.stage === stage);
+              return `
+                <div class="col">
+                  <div class="col-head"><span>${stage}</span><span class="col-count">${items.length}</span></div>
+                  ${
+                    items.length
+                      ? items
+                          .map(
+                            (l) => `
+                        <div class="lead-card" data-id="${l.id}">
+                          <div class="lead-name">${l.company}</div>
+                          <div class="lead-meta">${l.contact} · ${l.owner || "Sin asignar"}</div>
+                          <div class="lead-meta">${l.email || "Sin correo"} · Llegó: ${l.createdAt || "—"}</div>
+                          <div class="lead-val">${fmtMxn(l.amount)}</div>
+                          <div class="lead-foot">${
+                            l.stage === "No Calificado"
+                              ? `Motivo: ${l.reason || "Pendiente"}`
+                              : l.meetingDate
+                              ? `Reunión: ${l.meetingDate.replace("T", " ")} (${l.meetingChannel})`
+                              : "Sin reunión programada"
+                          }</div>
+                          <div class="lead-btns ventas-only">
+                            <button class="btn btn-sm" data-wa="${l.phone}" type="button">WhatsApp</button>
+                            ${
+                              l.stage !== "No Calificado"
+                                ? `<button class="btn btn-sm btn-danger" data-dq="${l.id}" type="button">No Calificado</button>`
+                                : ""
+                            }
+                          </div>
+                        </div>
+                      `
+                          )
+                          .join("")
+                      : `<div class="lead-foot">Sin prospectos en esta etapa.</div>`
+                  }
+                </div>
+              `;
+            })
+            .join("");
+        } else {
+          $("#kanbanView").classList.add("hidden");
+          $("#tableView").classList.remove("hidden");
+          $("#tableView").innerHTML = `
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Empresa</th>
+                    <th>Contacto / Correo</th>
+                    <th>Vendedor</th>
+                    <th>Llegada</th>
+                    <th>Estatus</th>
+                    <th>Monto</th>
+                    <th>Motivo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    list.length
+                      ? list
+                          .map(
+                            (l) => `
+                      <tr class="row-click" data-id="${l.id}">
+                        <td><strong>${l.company}</strong><div class="lead-meta">${l.sector}</div></td>
+                        <td>${l.contact}<div class="lead-meta">${l.email || "—"}</div></td>
+                        <td>${l.owner || "—"}</td>
+                        <td>${l.createdAt || "—"}</td>
+                        <td><span class="badge ${badgeClass(l.stage)}">${l.stage}</span></td>
+                        <td>${fmtMxn(l.amount)}</td>
+                        <td>${l.reason || "—"}</td>
+                      </tr>
+                    `
+                          )
+                          .join("")
+                      : `<tr><td colspan="7">No hay prospectos para este alcance.</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      function renderMeetings() {
+        const rows = getScopedLeads().filter(
+          (l) => l.stage === "Reunión Agendada" || Boolean(l.meetingDate)
+        );
+        $("#meetingsView").innerHTML = `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Vendedor</th>
+                  <th>Fecha / Hora</th>
+                  <th>Canal</th>
+                  <th>Enlace</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  rows.length
+                    ? rows
+                        .map(
+                          (l) => `
+                      <tr class="row-click" data-id="${l.id}">
+                        <td><strong>${l.company}</strong><div class="lead-meta">${l.contact}</div></td>
+                        <td>${l.owner || "—"}</td>
+                        <td>${l.meetingDate ? l.meetingDate.replace("T", " ") : "Por confirmar"}</td>
+                        <td>${l.meetingChannel || "Google Meet"}</td>
+                        <td>${l.meetingUrl || "Pendiente"}</td>
+                        <td>${
+                          l.meetingUrl
+                            ? `<a class="btn btn-sm" href="${l.meetingUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir</a>`
+                            : "—"
+                        }</td>
+                      </tr>
+                    `
+                        )
+                        .join("")
+                    : `<tr><td colspan="6">No hay reuniones registradas para este alcance.</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderDisqualified() {
+        const rows = getScopedLeads().filter((l) => l.stage === "No Calificado");
+        $("#ncView").innerHTML = `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Vendedor</th>
+                  <th>Llegada</th>
+                  <th>Motivo</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  rows.length
+                    ? rows
+                        .map(
+                          (l) => `
+                      <tr class="row-click" data-id="${l.id}">
+                        <td><strong>${l.company}</strong><div class="lead-meta">${l.contact}</div></td>
+                        <td>${l.owner || "—"}</td>
+                        <td>${l.createdAt || "—"}</td>
+                        <td><span class="badge b-nc">${l.reason || "Sin motivo"}</span></td>
+                        <td>${l.reasonNote || "—"}</td>
+                      </tr>
+                    `
+                        )
+                        .join("")
+                    : `<tr><td colspan="5">No hay prospectos descartados para este alcance.</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function render() {
+        applyMode();
+        renderDashboard();
+        renderPipeline();
+        renderMeetings();
+        renderDisqualified();
+      }
+
+      function renderDrawerBody() {
+        const d = state.draft;
+        const ro = state.mode === "director" && !state.isNew ? "disabled" : "";
+        const body = $("#drawerBody");
+
+        if (state.activeTab === "summary") {
+          body.innerHTML = `
+            <div class="form-grid">
+              <div class="field"><label>Empresa</label><input id="fCompany" type="text" value="${d.company}" ${ro} /></div>
+              <div class="field"><label>Contacto</label><input id="fContact" type="text" value="${d.contact}" ${ro} /></div>
+              <div class="field"><label>Correo Electrónico</label><input id="fEmail" type="email" placeholder="correo@empresa.com" value="${d.email || ""}" ${ro} /></div>
+              <div class="field"><label>Teléfono (WhatsApp)</label><input id="fPhone" type="text" value="${d.phone}" ${ro} /></div>
+              <div class="field"><label>Sector</label><input id="fSector" type="text" value="${d.sector}" ${ro} /></div>
+              <div class="field">
+                <label>Vendedor Asignado</label>
+                <select id="fOwner" ${ro}>
+                  ${SELLERS.map((s) => `<option value="${s}" ${d.owner === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>Fecha de Llegada</label><input id="fCreatedAt" type="date" value="${d.createdAt || todayIso()}" ${ro} /></div>
+              <div class="field">
+                <label>Estatus</label>
+                <select id="fStage" ${ro}>
+                  ${STAGES.map((s) => `<option value="${s}" ${d.stage === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>Monto / Cotización (MXN)</label>
+                <input id="fAmount" type="number" min="0" step="500" value="${d.amount}" ${ro} />
+              </div>
+            </div>
+            <div class="field">
+              <label>Motivo de No Calificado (obligatorio al descartar)</label>
+              <select id="fReason" ${ro}>
+                <option value="">Selecciona un motivo</option>
+                ${REASONS.map((r) => `<option value="${r}" ${d.reason === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+              <input id="fReasonNote" type="text" placeholder="Detalle adicional (opcional)" value="${d.reasonNote || ""}" ${ro} style="margin-top:6px;" />
+              <div id="reasonErr" class="err hidden">Selecciona un motivo antes de guardar como No Calificado.</div>
+            </div>
+            <div class="field"><label>Diagnóstico de Fuga</label><textarea id="fLeak" ${ro}>${d.leak || ""}</textarea></div>
+            ${
+              d.phone
+                ? `<a class="btn" href="https://wa.me/${d.phone.replace(/\D/g, "")}" target="_blank" rel="noopener">Abrir WhatsApp Directo</a>`
+                : ""
+            }
+          `;
+        } else if (state.activeTab === "meeting") {
+          body.innerHTML = `
+            <div class="info-banner">Genera un enlace de Google Meet de referencia o edítalo libremente según el canal acordado.</div>
+            <div class="form-grid">
+              <div class="field"><label>Fecha y Hora</label><input id="fMDate" type="datetime-local" value="${d.meetingDate || ""}" ${ro} /></div>
+              <div class="field">
+                <label>Canal</label>
+                <select id="fMChannel" ${ro}>
+                  ${["Google Meet", "Zoom", "Llamada", "Presencial"]
+                    .map((c) => `<option value="${c}" ${d.meetingChannel === c ? "selected" : ""}>${c}</option>`)
+                    .join("")}
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Enlace de Reunión (Editable)</label>
+              <input id="fMUrl" type="url" placeholder="https://meet.google.com/..." value="${d.meetingUrl || ""}" ${ro} />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="ventas-only">
+              <button class="btn btn-sm" id="genMeet" type="button">Generar Meet automático</button>
+              <button class="btn btn-sm" id="copyMeet" type="button">Copiar enlace</button>
+            </div>
+          `;
+          $("#genMeet")?.addEventListener("click", () => {
+            const code = `${Math.random().toString(36).slice(2, 5)}-${Math.random().toString(36).slice(2, 6)}-${Math.random().toString(36).slice(2, 4)}`;
+            $("#fMUrl").value = `https://meet.google.com/${code}`;
+            $("#fMChannel").value = "Google Meet";
+            toast("Enlace de Meet generado");
+          });
+          $("#copyMeet")?.addEventListener("click", () => {
+            const v = $("#fMUrl").value.trim();
+            if (!v) return toast("Sin enlace para copiar");
+            navigator.clipboard?.writeText(v).catch(() => {});
+            toast("Enlace copiado");
+          });
+        } else if (state.activeTab === "ai") {
+          body.innerHTML = `
+            <div class="field"><label>Mensaje Sugerido por IA</label><textarea id="fAi" ${ro}>${d.aiMsg || ""}</textarea></div>
+            <button class="btn btn-sm" id="copyAi" type="button">Copiar mensaje</button>
+          `;
+          $("#copyAi")?.addEventListener("click", () => {
+            const v = $("#fAi").value.trim();
+            if (!v) return toast("Sin mensaje para copiar");
+            navigator.clipboard?.writeText(v).catch(() => {});
+            toast("Mensaje copiado");
+          });
+        } else {
+          body.innerHTML = (d.audit || []).length
+            ? d.audit
+                .map(
+                  (a) => `
+                  <div class="activity-item">
+                    <div class="activity-time">${a.at}</div>
+                    <div class="activity-msg">${a.text}</div>
+                  </div>
+                `
+                )
+                .join("")
+            : `<div class="info-banner">Sin registros de auditoría.</div>`;
+        }
+      }
+
+      function syncDraft() {
+        const d = state.draft;
+        if (!d) return;
+        if ($("#fCompany")) d.company = $("#fCompany").value.trim();
+        if ($("#fContact")) d.contact = $("#fContact").value.trim();
+        if ($("#fEmail")) d.email = $("#fEmail").value.trim();
+        if ($("#fPhone")) d.phone = $("#fPhone").value.trim();
+        if ($("#fSector")) d.sector = $("#fSector").value.trim();
+        if ($("#fOwner")) d.owner = $("#fOwner").value;
+        if ($("#fCreatedAt")) d.createdAt = $("#fCreatedAt").value || todayIso();
+        if ($("#fStage")) d.stage = $("#fStage").value;
+        if ($("#fAmount")) d.amount = Number($("#fAmount").value) || 0;
+        if ($("#fReason")) d.reason = $("#fReason").value;
+        if ($("#fReasonNote")) d.reasonNote = $("#fReasonNote").value.trim();
+        if ($("#fLeak")) d.leak = $("#fLeak").value.trim();
+        if ($("#fMDate")) d.meetingDate = $("#fMDate").value;
+        if ($("#fMChannel")) d.meetingChannel = $("#fMChannel").value;
+        if ($("#fMUrl")) d.meetingUrl = $("#fMUrl").value.trim();
+        if ($("#fAi")) d.aiMsg = $("#fAi").value.trim();
+      }
+
+      function openDrawer(id, tab = "summary", forceNc = false) {
+        state.isNew = !id;
+        state.activeId = id || null;
+        state.activeTab = tab;
+
+        const base = state.isNew
+          ? {
+              id: `LD-${Math.floor(200 + Math.random() * 799)}`,
+              owner: state.activeSeller,
+              email: "",
+              createdAt: todayIso(),
+              company: "",
+              contact: "",
+              phone: "",
+              sector: "Servicios",
+              stage: "Nuevo",
+              amount: 0,
+              leak: "",
+              aiMsg: "",
+              meetingDate: "",
+              meetingChannel: "Google Meet",
+              meetingUrl: "",
+              reason: "",
+              reasonNote: "",
+              audit: []
+            }
+          : JSON.parse(JSON.stringify(state.leads.find((x) => x.id === id)));
+
+        if (!base) return;
+        if (forceNc) {
+          base.stage = "No Calificado";
+          state.activeTab = "summary";
+        }
+        state.draft = base;
+
+        $("#drawerTitle").textContent = state.isNew ? "Nuevo Prospecto" : base.company || base.id;
+        $("#drawerSub").textContent = state.isNew
+          ? "Alta manual en pipeline (monto inicial $0 MXN)"
+          : `${base.id} · ${base.sector} · ${base.owner || "Sin asignar"}`;
+        $$(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+        renderDrawerBody();
+        $("#drawerBg").classList.add("open");
+        $("#drawerBg").setAttribute("aria-hidden", "false");
+      }
+
+      function closeDrawer() {
+        $("#drawerBg").classList.remove("open");
+        $("#drawerBg").setAttribute("aria-hidden", "true");
+      }
+
+      function saveDrawer() {
+        if (state.mode === "director" && !state.isNew) return closeDrawer();
+        syncDraft();
+        const d = state.draft;
+        if (!d.company) return toast("Ingresa el nombre de la empresa");
+        if (d.stage === "No Calificado" && !d.reason) {
+          state.activeTab = "summary";
+          renderDrawerBody();
+          $("#reasonErr")?.classList.remove("hidden");
+          return toast("Motivo obligatorio para No Calificado");
+        }
+        d.audit = d.audit || [];
+        d.audit.unshift({
+          at: stamp(),
+          text: state.isNew
+            ? `Alta en ${d.stage} asignado a ${d.owner} ($0 MXN).`
+            : `Actualizado (${d.stage} · ${d.owner}${d.reason ? " · " + d.reason : ""}).`
+        });
+        if (state.isNew) {
+          state.leads.unshift(d);
+          toast("Prospecto agregado");
+        } else {
+          const idx = state.leads.findIndex((x) => x.id === state.activeId);
+          if (idx !== -1) state.leads[idx] = d;
+          toast("Cambios guardados");
+        }
+        closeDrawer();
+        render();
+      }
+
+      function exportCsv() {
+        const headers = [
+          "ID", "Empresa", "Contacto", "Correo", "Vendedor", "Fecha_Llegada",
+          "Sector", "Estatus", "Monto_MXN", "Reunion", "Canal", "Enlace", "Motivo"
+        ];
+        const rows = [headers.join(",")];
+        getScopedLeads().forEach((l) => {
+          rows.push(
+            [
+              l.id, l.company, l.contact, l.email, l.owner, l.createdAt,
+              l.sector, l.stage, l.amount, l.meetingDate, l.meetingChannel, l.meetingUrl, l.reason
+            ]
+              .map((v) => `"${String(v || "").replace(/"/g, '""')}"`)
+              .join(",")
+          );
+        });
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "kovertia-pipeline.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("CSV exportado");
+      }
+
+      /* Eventos */
+      $("#collapseBtn").addEventListener("click", () => $("#sidebar").classList.toggle("collapsed"));
+      $$(".nav-btn").forEach((b) => b.addEventListener("click", () => setPage(b.dataset.page)));
+
+      $$("[data-mode]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.mode = b.dataset.mode;
+          render();
+          toast(state.mode === "director" ? "Vista Director" : `Vista Ventas · ${state.activeSeller}`);
+        })
+      );
+
+      $("#searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderPipeline();
+        renderMeetings();
+        renderDisqualified();
+      });
+
+      $("#toggleNc").addEventListener("change", (e) => {
+        state.showNc = e.target.checked;
+        renderPipeline();
+      });
+
+      $("#kanbanTab").addEventListener("click", () => {
+        state.pipelineView = "kanban";
+        $("#kanbanTab").classList.add("active");
+        $("#tableTab").classList.remove("active");
+        renderPipeline();
+      });
+
+      $("#tableTab").addEventListener("click", () => {
+        state.pipelineView = "table";
+        $("#tableTab").classList.add("active");
+        $("#kanbanTab").classList.remove("active");
+        renderPipeline();
+      });
+
+      $("#addLeadTop").addEventListener("click", () => openDrawer(null, "summary"));
+      $("#addLeadPipe").addEventListener("click", () => openDrawer(null, "summary"));
+      $("#csvBtn").addEventListener("click", exportCsv);
+
+      document.addEventListener("click", (e) => {
+        const wa = e.target.closest("[data-wa]");
+        if (wa) {
+          e.stopPropagation();
+          const p = String(wa.dataset.wa || "").replace(/\D/g, "");
+          if (p) window.open(`https://wa.me/${p}`, "_blank", "noopener");
+          return;
+        }
+        const dq = e.target.closest("[data-dq]");
+        if (dq) {
+          e.stopPropagation();
+          openDrawer(dq.dataset.dq, "summary", true);
+          return;
+        }
+        const card = e.target.closest("[data-id]");
+        if (card) openDrawer(card.dataset.id, "summary");
+      });
+
+      $$(".tab-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          syncDraft();
+          state.activeTab = b.dataset.tab;
+          $$(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
+          renderDrawerBody();
+        })
+      );
+
+      $("#closeDrawer").addEventListener("click", closeDrawer);
+      $("#cancelDrawer").addEventListener("click", closeDrawer);
+      $("#saveDrawer").addEventListener("click", saveDrawer);
+      $("#drawerBg").addEventListener("click", (e) => {
+        if (e.target === $("#drawerBg")) closeDrawer();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
